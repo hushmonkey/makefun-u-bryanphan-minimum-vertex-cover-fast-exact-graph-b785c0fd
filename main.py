@@ -17,12 +17,12 @@ def greedy_ub(adj,m):
             while mm:
                 l=mm&-mm; v=l.bit_length()-1; mm^=l
                 dg=bin(adj[v]&alive).count('1')
-                if trial==0: s=dg
-                elif trial==1: s=dg*1000-v
-                elif trial==2: s=dg*1000+v
-                elif trial==3: s=dg*1000+((v*2654435761>>7)&0x3ff)
-                elif trial==4: s=dg*1000+((v*40503)&0x3ff)
-                else: s=dg
+                if trial==0: s=dg*1000000-v
+                elif trial==1: s=dg*1000000+v
+                elif trial==2: s=dg*1000000+((v*2654435761>>7)&0xfffff)
+                elif trial==3: s=dg*1000000+((v*40503)&0xfffff)
+                elif trial==4: s=dg*1000000-((v*97)%1000)
+                else: s=dg*1000000+((v*31)%997)
                 if s>bs: bs=s;bv=v
             cnt+=1; alive&=~(1<<bv)
         if cnt<best: best=cnt
@@ -115,13 +115,15 @@ def mvc_comp(adj,comp):
 def solve_one(adj,n):
     verts=[v for v in range(n) if adj[v]]
     if not verts: return 0
-    unseen=set(verts); total=0
-    while unseen:
-        start=min(unseen); comp=[]; stack=[start]; unseen.discard(start)
+    seen=[False]*n; total=0
+    for s0 in verts:
+        if seen[s0]: continue
+        comp=[]; stack=[s0]; seen[s0]=True
         while stack:
             v=stack.pop(); comp.append(v); nb=adj[v]
-            for u in sorted(unseen):
-                if nb>>u &1: unseen.discard(u); stack.append(u)
+            for u in verts:
+                if not seen[u] and (nb>>u &1):
+                    seen[u]=True; stack.append(u)
         total+=mvc_comp(adj,comp)
     return total
 
