@@ -128,8 +128,8 @@ def solve_one(adj,n):
     return total
 
 def main():
-    d=os.listdir("/input"); fn=d[0]
-    data=open("/input/"+fn,"rb").read().split()
+    import sys
+    data=sys.stdin.buffer.read().split()
     it=iter(data)
     try: T=int(next(it))
     except StopIteration: return
@@ -144,6 +144,6 @@ def main():
             if 0<=u<n and 0<=v<n and u!=v:
                 adj[u]|=1<<v; adj[v]|=1<<u
         out.append(str(solve_one(adj,n)))
-    open("/output/"+(fn[:-3]+".out" if fn.endswith(".in") else fn+".out"),"w").write("\n".join(out)+("\n" if out else ""))
+    sys.stdout.write("\n".join(out)+("\n" if out else ""))
 
 if __name__=="__main__": main()
